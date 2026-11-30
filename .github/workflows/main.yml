@@ -1,0 +1,37 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y
+
+      - name: Make installer
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NXBU-Setup-exe
+          path: installer_out/NXBU-Setup.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NXBU-vst3
+          path: build/NXBU_artefacts/Release/VST3/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NXBU-standalone
+          path: build/NXBU_artefacts/Release/Standalone/NXBU.exe
